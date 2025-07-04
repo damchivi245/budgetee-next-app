@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import Logo from "./Logo"
 import { useUserContext } from "@/contexts/UserContext"
+import { ModeToggle } from "./ModeToggle"
 
 const Navbar = () => {
     const { user } = useUserContext()
@@ -51,6 +52,8 @@ const Navbar = () => {
 
                     {/* Desktop CTA Buttons */}
                     <div className="hidden md:flex items-center space-x-4">
+                        <ModeToggle />
+
                         {user ? (
                             <Button asChild>
                                 <Link href="/dashboard">Go to Dashboard</Link>
@@ -105,6 +108,8 @@ const Navbar = () => {
 
                                 {/* Mobile CTA Buttons */}
                                 <div className="flex flex-col space-y-3 pt-6 border-t">
+                                    <ModeToggle />
+
                                     {user ? (
                                         <Button asChild>
                                             <Link href="/dashboard">Go to Dashboard</Link>

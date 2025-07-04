@@ -6,8 +6,10 @@ import { useUserContext } from '@/contexts/UserContext'
 import { PlusIcon } from 'lucide-react'
 import React from 'react'
 import TransactionAction from '../components/TransactionAction'
+import { UserSettings } from '@/generated/prisma'
+import OverviewSection from '../components/sections/OverviewSection'
 
-const DashboardView = () => {
+const DashboardView = ({ userSetting }: { userSetting: UserSettings }) => {
     const { user } = useUserContext()
 
     return (
@@ -20,7 +22,7 @@ const DashboardView = () => {
                     <div className="flex items-center gap-3">
                         <TransactionAction
                             trigger={
-                                <Button className="border-green-600 bg-green-900 text-white hover:bg-green-700 border" >
+                                <Button className="border-green-600 text-white bg-green-800 hover:bg-green-700 active:bg-green-800 border">
                                     <PlusIcon size={8} /> New income
                                 </Button>}
                             type="income"
@@ -28,17 +30,16 @@ const DashboardView = () => {
                         />
                         <TransactionAction
                             trigger={
-                                <Button className="border-rose-600 bg-rose-900 text-white hover:bg-rose-700 border" >
+                                <Button className="border-rose-600 text-white bg-rose-800 hover:bg-rose-700 active:bg-rose-800 border">
                                     <PlusIcon size={8} /> New expense
                                 </Button>}
                             type="expense"
                             mode="create"
                         />
-
-
                     </div>
                 </div>
             </div>
+            <OverviewSection userSettings={userSetting} />
         </div>
     )
 }

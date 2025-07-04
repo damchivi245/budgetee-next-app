@@ -3,11 +3,11 @@ import React, { ReactNode } from 'react'
 
 const layout = ({ children }: { children: ReactNode }) => {
     return (
-        <div className='relative flex h-screen w-full flex-col gap-4 items-center justify-center'>
+        <div className='relative flex size-full flex-col gap-4 items-center justify-center p-2 md:p-6 '>
             <Logo />
             <div className="">{children}</div>
         </div>
     )
 }
 
-export default layout
+export default layout   

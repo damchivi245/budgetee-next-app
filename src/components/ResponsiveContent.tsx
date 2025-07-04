@@ -71,9 +71,9 @@ const ResponsiveContent = ({
                     <DialogOverlay className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
                     <DialogContent
                         className={contentClass}
-                        onInteractOutside={(e) => {
-                            e.preventDefault();
-                        }} >
+                        onPointerDownOutside={(e) => e.preventDefault()}
+                        onInteractOutside={(e) => e.preventDefault()}
+                    >
                         {(title || description) && (
                             <DialogHeader>
                                 {title && <DialogTitle>{title}</DialogTitle>}

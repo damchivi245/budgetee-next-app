@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import Logo from "@/components/Logo"
 import { useUserContext } from "@/contexts/UserContext"
 import Image from "next/image"
+import { ModeToggle } from "@/components/ModeToggle"
 
 const DashboardNavbar = () => {
     const { user } = useUserContext()
@@ -54,7 +55,7 @@ const DashboardNavbar = () => {
 
                     {/* Desktop CTA Buttons */}
                     <div className="hidden md:flex items-center gap-x-3">
-
+                        <ModeToggle />
                         <Image
                             width={100}
                             height={100}
@@ -100,6 +101,8 @@ const DashboardNavbar = () => {
 
                                 {/* Mobile CTA Buttons */}
                                 <div className="flex flex-col space-y-3 pt-6 border-t">
+                                    <ModeToggle />
+
                                     <Image
                                         width={100}
                                         height={100}

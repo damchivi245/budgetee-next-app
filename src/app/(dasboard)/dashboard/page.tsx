@@ -19,7 +19,7 @@ const page = async () => {
         redirect("/wizard")
     }
 
-    return <DashboardView />
+    return <DashboardView userSetting={userSetting} />
 }
 
 export default page

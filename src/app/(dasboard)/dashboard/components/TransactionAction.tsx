@@ -24,13 +24,16 @@ import {
     type UpdateTransactionSchemaType,
 } from "@/schemas/transactionSchema"
 import CategoryPicker from "./CategoryPicker"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { CreateTransaction } from "../../_actions/transaction"
+import { toast } from "sonner"
+import { DateToUTCDate } from "@/lib/helpers"
 
 interface TransactionActionProps {
     trigger: React.ReactNode
     type: TransactionType
     mode?: "create" | "update"
     initialData?: CreateTransactionSchemaType | UpdateTransactionSchemaType
-    onSubmit?: (data: CreateTransactionSchemaType) => void | Promise<void>
 }
 
 // Memoized sub-components
@@ -47,16 +50,14 @@ const TransactionIcon = memo(({ type }: { type: TransactionType }) => {
 })
 TransactionIcon.displayName = "TransactionIcon"
 
-
-
-const TransactionSummary = memo(({ type, amount }: { type: TransactionType; amount: number }) => {
+const TransactionSummary = memo(({ type, amount, transaction }: { type: TransactionType; amount: number, transaction: string }) => {
     const formattedAmount = useMemo(
         () =>
             new Intl.NumberFormat("en-US", {
                 style: "currency",
                 currency: "USD",
                 minimumFractionDigits: 2,
-            }).format(amount || 0),
+            }).format(amount),
         [amount],
     )
 
@@ -65,10 +66,14 @@ const TransactionSummary = memo(({ type, amount }: { type: TransactionType; amou
     return (
         <div className="bg-muted/50 rounded-lg p-4 space-y-2">
             <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">Transaction Summary</h4>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex items-center justify-between gap-3 text-sm">
                 <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">Type:</span>
                     <div className="font-medium capitalize">{type}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">Transaction:</span>
+                    <div className={cn("font-medium capitalize")}>{transaction}</div>
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">Amount:</span>
@@ -81,13 +86,16 @@ const TransactionSummary = memo(({ type, amount }: { type: TransactionType; amou
 TransactionSummary.displayName = "TransactionSummary"
 
 const TransactionAction = memo<TransactionActionProps>(
-    ({ trigger, type, mode = "create", initialData, onSubmit: onSubmitProp }) => {
+    ({ trigger, type, mode = "create", initialData }) => {
         const [open, setOpen] = useState(false)
-
+        const queryClient = useQueryClient()
+        const { mutateAsync, isPending } = useMutation({
+            mutationFn: CreateTransaction,
+        });
         // Memoize default values to prevent form recreation
         const defaultValues = useMemo(
             () => ({
-                amount: initialData?.amount || 0,
+                amount: initialData?.amount,
                 description: initialData?.description || "",
                 date: initialData?.date ? new Date(initialData.date) : new Date(),
                 category: initialData?.category || "",
@@ -113,19 +121,33 @@ const TransactionAction = memo<TransactionActionProps>(
 
         const onSubmit = useCallback(
             async (data: CreateTransactionSchemaType) => {
+                toast.loading("Creating transaction...", { id: "create-transaction" });
+
                 try {
-                    if (onSubmitProp) {
-                        await onSubmitProp(data)
-                    } else {
-                        console.log("Submitted:", data)
-                    }
-                    handleClose()
-                } catch (error) {
-                    console.error("Submission error:", error)
+                    const utcDate = await DateToUTCDate(data.date);
+                    await mutateAsync({ ...data, date: utcDate });
+
+                    toast.success("Transaction created successfully", {
+                        id: "create-transaction",
+                    });
+
+                    form.reset({
+                        type,
+                        description: "",
+                        amount: 0,
+                        date: new Date(),
+                        category: undefined
+                    });
+                    queryClient.invalidateQueries({ queryKey: ["overview"] });
+                    setOpen(false);
+                } catch (err) {
+                    toast.error("Failed to create transaction");
+                    console.error(err);
                 }
             },
-            [onSubmitProp, handleClose],
-        )
+            [mutateAsync, form, queryClient, setOpen, type]
+        );
+
 
         const handleAmountChange = useCallback(
             (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,6 +156,9 @@ const TransactionAction = memo<TransactionActionProps>(
             },
             [form],
         )
+        const handleCategoryChange = useCallback((value: string) => {
+            form.setValue("category", value)
+        }, [form])
 
         // Memoize computed values
         const title = useMemo(
@@ -162,6 +187,8 @@ const TransactionAction = memo<TransactionActionProps>(
             [type, mode],
         )
 
+
+
         const footer = useMemo(
             () => (
                 <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">
@@ -170,23 +197,25 @@ const TransactionAction = memo<TransactionActionProps>(
                     </Button>
                     <Button
                         onClick={form.handleSubmit(onSubmit)}
-                        disabled={form.formState.isSubmitting}
+                        disabled={form.formState.isSubmitting || isPending}
                         className={cn(
                             "w-full sm:w-auto text-white",
-                            type === "income" ? "bg-green-600 hover:bg-green-700" : "bg-rose-600 hover:bg-rose-700",
+                            type === "income"
+                                ? "bg-green-600 hover:bg-green-700 active:bg-green-800"
+                                : "bg-rose-600 hover:bg-rose-700 active:bg-rose-800"
                         )}
                     >
                         {form.formState.isSubmitting ? "Processing..." : mode === "create" ? "Create Transaction" : "Save Changes"}
                     </Button>
                 </div>
             ),
-            [type, mode, onSubmit, handleClose, form],
+            [type, mode, onSubmit, handleClose, form, isPending],
         )
-
-
-
         // Watch amount for summary (optimized)
         const watchedAmount = form.watch("amount")
+        const transaction = form.watch("category")
+
+
 
         return (
             <ResponsiveContent
@@ -199,11 +228,7 @@ const TransactionAction = memo<TransactionActionProps>(
                 <div className="space-y-6">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-
-
                             <Separator />
-
-
                             {/* Amount Field */}
                             <FormField
                                 control={form.control}
@@ -257,6 +282,7 @@ const TransactionAction = memo<TransactionActionProps>(
                                 )}
                             />
 
+
                             {/* Category Field */}
                             <FormField
                                 control={form.control}
@@ -267,13 +293,12 @@ const TransactionAction = memo<TransactionActionProps>(
                                             <Tag className="h-4 w-4" />
                                             Category
                                         </FormLabel>
-
                                         <FormControl>
-                                            <CategoryPicker type={type} />
+                                            <CategoryPicker
+                                                type={type}
+                                                onChange={handleCategoryChange}
+                                            />
                                         </FormControl>
-
-
-
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -309,7 +334,7 @@ const TransactionAction = memo<TransactionActionProps>(
                                                     mode="single"
                                                     selected={field.value}
                                                     onSelect={field.onChange}
-                                                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                                                    disabled={(date) => date > new Date() || date < new Date("2000-01-01")}
                                                     initialFocus
                                                 />
                                             </PopoverContent>
@@ -329,7 +354,7 @@ const TransactionAction = memo<TransactionActionProps>(
                     </Form>
 
                     {/* Summary Card */}
-                    <TransactionSummary type={type} amount={watchedAmount} />
+                    <TransactionSummary type={type} amount={watchedAmount} transaction={transaction} />
                 </div>
             </ResponsiveContent>
         )
