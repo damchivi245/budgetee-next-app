@@ -312,13 +312,13 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
         )
 
         // Helper function to check if two date ranges are equal
-        const areRangesEqual = (a?: DateRange, b?: DateRange): boolean => {
-            if (!a || !b) return a === b // If either is undefined, return true if both are undefined
-            return (
-                a.from.getTime() === b.from.getTime() &&
-                (!a.to || !b.to || a.to.getTime() === b.to.getTime())
-            )
-        }
+        // const areRangesEqual = (a?: DateRange, b?: DateRange): boolean => {
+        //     if (!a || !b) return a === b // If either is undefined, return true if both are undefined
+        //     return (
+        //         a.from.getTime() === b.from.getTime() &&
+        //         (!a.to || !b.to || a.to.getTime() === b.to.getTime())
+        //     )
+        // }
 
         useEffect(() => {
             if (isOpen) {
@@ -522,12 +522,12 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
                                     <Button
                                         onClick={() => {
                                             setIsOpen(false)
-                                            if (
-                                                !areRangesEqual(range, openedRangeRef.current) ||
-                                                !areRangesEqual(rangeCompare, openedRangeCompareRef.current)
-                                            ) {
-                                                onUpdate?.({ range, rangeCompare })
-                                            }
+                                            // if (
+                                            //     !areRangesEqual(range, openedRangeRef.current) ||
+                                            //     !areRangesEqual(rangeCompare, openedRangeCompareRef.current)
+                                            // ) {
+                                            onUpdate?.({ range, rangeCompare })
+                                            // }
                                         }}
                                     >
                                         Update

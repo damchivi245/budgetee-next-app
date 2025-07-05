@@ -15,7 +15,8 @@ export function DateToUTCDate(date: Date) {
 }
 
 export function GetFormatForCurrency(currency: string) {
-  const locale = Currencies.find((c) => c.currency === currency)?.locale;
+  const locale =
+    Currencies.find((c) => c.currency === currency)?.locale || "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

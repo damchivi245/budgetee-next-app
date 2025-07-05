@@ -8,6 +8,7 @@ import React from 'react'
 import TransactionAction from '../components/TransactionAction'
 import { UserSettings } from '@/generated/prisma'
 import OverviewSection from '../components/sections/OverviewSection'
+import HistorySection from '../components/sections/HistorySection'
 
 const DashboardView = ({ userSetting }: { userSetting: UserSettings }) => {
     const { user } = useUserContext()
@@ -40,6 +41,7 @@ const DashboardView = ({ userSetting }: { userSetting: UserSettings }) => {
                 </div>
             </div>
             <OverviewSection userSettings={userSetting} />
+            <HistorySection userSettings={userSetting} />
         </div>
     )
 }

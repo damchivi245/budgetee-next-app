@@ -12,6 +12,8 @@ const OverviewSection = ({ userSettings }: { userSettings: UserSettings }) => {
         from: startOfMonth(new Date()),
         to: new Date()
     })
+
+
     return (
         <>
             <div className="container h-full mx-auto px-4 flex flex-wrap items-end justify-between gap-3 py-6">
