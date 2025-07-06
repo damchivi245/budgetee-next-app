@@ -2,13 +2,13 @@ import prisma from "@/lib/prisma";
 import { OverviewQuerySchema } from "@/schemas/overviewSchema";
 import { currentUser } from "@clerk/nextjs/server";
 
-export async function GET(response: Response) {
+export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const { searchParams } = new URL(response.url);
+  const { searchParams } = new URL(request.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
 
