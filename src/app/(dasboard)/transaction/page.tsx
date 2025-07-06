@@ -1,9 +1,8 @@
-import React from 'react'
+import React from "react";
+import TransactionView from "./views/TransactionView";
 
 const page = () => {
-    return (
-        <div>page</div>
-    )
-}
+  return <TransactionView />;
+};
 
-export default page
+export default page;

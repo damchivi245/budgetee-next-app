@@ -1,13 +1,12 @@
-"use client"
-import { User } from "@clerk/nextjs/server"
-import { createContext, useContext } from "react"
+"use client";
+import { SafeUser } from "@/components/providers/user-provider";
+import { createContext, useContext } from "react";
 
-type UserContextType = {
-    user: User | null
-}
-
+export type UserContextType = {
+  user: SafeUser | null;
+};
 export const UserContext = createContext<UserContextType>({
-    user: null,
-})
+  user: null,
+});
 
-export const useUserContext = () => useContext(UserContext)
+export const useUserContext = () => useContext(UserContext);

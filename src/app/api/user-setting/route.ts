@@ -1,13 +1,12 @@
 import prisma from "@/lib/prisma";
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 export async function GET() {
   const user = await currentUser();
 
   if (!user) {
-    redirect("sign-in");
+    return new Response("Unauthorized", { status: 401 });
   }
 
   let userSettings = await prisma.userSettings.findUnique({

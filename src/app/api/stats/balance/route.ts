@@ -1,12 +1,11 @@
 import prisma from "@/lib/prisma";
 import { OverviewQuerySchema } from "@/schemas/overviewSchema";
 import { currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 
 export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) {
-    redirect("sign-in");
+    return new Response("Unauthorized", { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);

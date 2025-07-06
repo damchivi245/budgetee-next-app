@@ -6,7 +6,6 @@ import {
   CreateTransactionSchemaType,
 } from "@/schemas/transactionSchema";
 import { currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 
 export async function CreateTransaction(form: CreateTransactionSchemaType) {
   const parsedBody = CreateTransactionSchema.safeParse(form);
@@ -15,7 +14,7 @@ export async function CreateTransaction(form: CreateTransactionSchemaType) {
   }
   const user = await currentUser();
   if (!user) {
-    redirect("sign-in");
+    return new Error("Unauthorized");
   }
   const { date, amount, description, type, category } = parsedBody.data;
   const categoryRow = await prisma.category.findFirst({
@@ -91,6 +90,76 @@ export async function CreateTransaction(form: CreateTransactionSchemaType) {
         income: {
           increment: type === "income" ? amount : 0,
         },
+      },
+    }),
+  ]);
+}
+
+export async function DeleteTransaction(id: string) {
+  const user = await currentUser();
+  if (!user) {
+    throw new Error("Unauthorize");
+  }
+
+  const transaction = await prisma.transaction.findUnique({
+    where: {
+      userId: user.id,
+      id,
+    },
+  });
+  if (!transaction) {
+    throw new Error("Bad request");
+  }
+
+  await prisma.$transaction([
+    prisma.transaction.delete({
+      where: {
+        id,
+        userId: user.id,
+      },
+    }),
+    prisma.monthHistory.update({
+      where: {
+        day_month_year_userId: {
+          userId: user.id,
+          day: transaction.date.getUTCDate(),
+          month: transaction.date.getUTCMonth(),
+          year: transaction.date.getUTCFullYear(),
+        },
+      },
+      data: {
+        ...(transaction.type === "expense" && {
+          expense: {
+            decrement: transaction.amount,
+          },
+        }),
+        ...(transaction.type === "income" && {
+          income: {
+            decrement: transaction.amount,
+          },
+        }),
+      },
+    }),
+
+    prisma.yearHistory.update({
+      where: {
+        month_year_userId: {
+          userId: user.id,
+          month: transaction.date.getUTCMonth(),
+          year: transaction.date.getUTCFullYear(),
+        },
+      },
+      data: {
+        ...(transaction.type === "expense" && {
+          expense: {
+            decrement: transaction.amount,
+          },
+        }),
+        ...(transaction.type === "income" && {
+          income: {
+            decrement: transaction.amount,
+          },
+        }),
       },
     }),
   ]);

@@ -2,7 +2,6 @@ import prisma from "@/lib/prisma";
 import { Period, TimeFrame } from "@/types/transactionType";
 import { currentUser } from "@clerk/nextjs/server";
 import { getDaysInMonth } from "date-fns";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 const getHistorySchema = z.object({
@@ -14,7 +13,7 @@ const getHistorySchema = z.object({
 export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) {
-    redirect("/sign-in");
+    return new Response("Unauthorized", { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
